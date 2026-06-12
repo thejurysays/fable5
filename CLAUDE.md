@@ -10,15 +10,33 @@ must read as a real product effort.
 
 ## Commands
 
-These are the only sanctioned entry points (scaffolded in slice 1; see
-docs/design.md §4):
+The only sanctioned entry points:
 
-- Build: `dotnet build`
+- Build: `dotnet build` (solution root; `DVault.Webhooks.sln`)
 - Unit + integration tests: `dotnet test --filter "Category!=E2E"`
+  (integration tier starts its own Redis via Testcontainers — Docker must be up)
 - E2E (boots the full Compose stack; **required before every merge** — ADR-0009):
   `dotnet test --filter Category=E2E`
-- Run the demo stack: `docker compose up --build --wait`
-  (tear down: `docker compose down -v`)
+  (generates a random gitignored `.env` when none exists; tears the stack down)
+- Run the demo stack: `docker compose up --build --wait` — needs a `.env`
+  (copy `.env.example`); receiver is the stack's only host-published port,
+  `http://localhost:18080` (tear down: `docker compose down -v`)
+
+## Layout
+
+- `src/DVault.Webhooks.Shared` — every boundary interface and contract
+  (`Keys`, `Signing`, `Audit`, `Queueing`, `Throttling`, `Store`, `Handlers`).
+  Later slices replace the slice-1 stubs (`RejectAllSignatureVerifier`,
+  `NoOpEventQueue`, …) behind these interfaces without changing call sites.
+- `src/DVault.Webhooks.Receiver` — minimal API; DI registrations live in
+  `Program.cs`, which must keep its trailing `public partial class Program`
+  (the unit tier's `WebApplicationFactory` needs it).
+- `src/DVault.Webhooks.Sender` — mock-partner host (scenario engine lands slice 8).
+- `tests/DVault.Webhooks.Tests.{Unit,Integration,E2E}` — E2E tests carry
+  `[Trait("Category", "E2E")]`; the other tiers carry no Category trait.
+  Integration tests share `RedisContainerFixture` (authenticated Redis).
+- `appsettings.example.json` mirrors `appsettings.json` — change both together;
+  secrets go in neither (env vars / gitignored `.env` only).
 
 ## Docs
 

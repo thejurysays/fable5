@@ -36,6 +36,11 @@ ScaffoldingReadMe.txt
 # NuGet Symbol Packages
 *.snupkg
 
+# IDE state
+*.user
+.vs/
+.idea/
+
 # dotenv environment variables file
 .env
 

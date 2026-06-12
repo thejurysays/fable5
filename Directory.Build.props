@@ -1,0 +1,13 @@
+<Project>
+
+  <!-- Repo invariants (CLAUDE.md / ADR-0007, ADR-0009): every project targets
+       net8.0 only. Per-project copies of these properties are not allowed. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- SemVer for the POC (0.x); bumped once per slice (CLAUDE.md Process). -->
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+</Project>
