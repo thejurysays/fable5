@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\DVault.Webhooks.Shared\DVault.Webhooks.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

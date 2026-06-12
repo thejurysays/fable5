@@ -17,6 +17,26 @@ prompts produce vague reviews. Accepted findings get folded in with an ADR, but
 reviewer mitigations are inputs, not orders — the route-segment-over-header and
 400-vs-401 refinements in ADR-0014 improved on the reviewer's literal text.
 
+## The doc corpus is what makes agent reviews sharp, not just the prompt
+
+When /simplify and /security-review ran on the slice-1 scaffold, their
+fresh-context subagents leaned directly on spec.md, design.md, decisions.md,
+CLAUDE.md, and the CHANGELOG to judge the code — and the quality of their
+findings traced to that. The security review verified the diff against the
+documented security model (ADR-0014's network/secrets posture, spec §4.4's
+fail-closed rule) instead of generic best practices, which let it both confirm
+real properties and correctly *not* flag documented POC posture (OpenBao dev
+mode, the throwaway test password) as findings. The simplify agents knew from
+design.md which stubs and interface shapes were intentional contracts, so they
+flagged template cruft and duplication without producing "stub does nothing"
+noise. The why: a reviewer with no conversation history can only distinguish
+deliberate from accidental if the deliberate is written down somewhere it can
+read — without the corpus, the same review degrades into either false positives
+(flagging intended design) or vagueness (generic checklists). Keeping
+spec/design/decisions/changelog current isn't only for the human grader; it is
+what lets every future fresh-context agent review against *this project's*
+rules instead of guessing.
+
 ## Validating Mermaid on WSL2/arm64 needs a browserless parse check
 
 `npx @mermaid-js/mermaid-cli mmdc` fails here: puppeteer's bundled Chromium cannot
@@ -48,6 +68,24 @@ idea — it adds things I missed — but I strongly recommend doing the requirem
 analysis as a human first. That keeps the human in control of the understanding,
 and a human-authored spec.md ensures what the human actually expects is what gets
 captured.
+
+## Revisit CLAUDE.md as soon as the code it describes becomes real
+
+CLAUDE.md was written before any code existed, so it described intentions
+("scaffolded in slice 1; see docs/design.md §4") rather than facts. Once the
+slice-1 scaffold landed, it needed a pass to fold in what now actually exists:
+operational preconditions the commands silently depend on (Docker must be up for
+the integration tier; the E2E run self-provisions `.env` but the manual compose
+stack does not), and conventions that are invisible or look accidental in the
+code (the trailing `public partial class Program` the unit tier needs, the
+Category-trait scheme that makes the two test filters partition, the
+stub-swap-behind-interfaces contract, the appsettings/example pairing). This
+matters because CLAUDE.md is loaded into every future session: anything stale or
+missing there is re-derived — or gotten wrong — every single time, and the agent
+follows what is written without the human instinct to notice it no longer
+matches the repo. Treat CLAUDE.md as a living document: after any slice that
+changes commands, layout, or conventions, update it in the same change, keeping
+it lean (facts an agent cannot cheaply derive, not restatements of the code).
 
 ## Commands written for the agent must be filter-exact
 

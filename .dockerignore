@@ -1,0 +1,14 @@
+# Keep the build context small and the publish layer cache stable: host build
+# output (bin/obj) changes on every local dotnet build and must never reach the
+# image build (it is also the wrong architecture on the arm64/amd64 split).
+**/bin/
+**/obj/
+.git/
+.github/
+.claude/
+docs/
+tests/
+*.md
+.env
+.env.example
+docker-compose.yml

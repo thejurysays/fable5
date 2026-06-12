@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.28" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DVault.Webhooks.Receiver\DVault.Webhooks.Receiver.csproj" />
+    <ProjectReference Include="..\..\src\DVault.Webhooks.Shared\DVault.Webhooks.Shared.csproj" />
+  </ItemGroup>
+
+</Project>
