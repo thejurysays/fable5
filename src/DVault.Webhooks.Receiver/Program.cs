@@ -7,11 +7,14 @@ using DVault.Webhooks.Shared.Throttling;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Slice-1 stubs; later slices swap in the real implementations (Redis, OpenBao,
-// BouncyCastle, file audit sink) without changing call sites.
+// Slice-1 stubs; later slices swap in the real implementations (Redis, OpenBao
+// key provider, file audit sink) without changing call sites. The OpenBao
+// IPartnerKeyProvider exists (slice 2) but is wired here in slice 3 with the
+// ingestion endpoint that consumes it.
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IPartnerKeyProvider, InMemoryPartnerKeyProvider>();
-builder.Services.AddSingleton<ISignatureVerifier, RejectAllSignatureVerifier>();
+builder.Services.AddSingleton<ISignatureVerifier, Ed25519SignatureVerifier>();
+builder.Services.AddSingleton<WebhookTimestampValidator>();
 builder.Services.AddSingleton<IAuditSink, NoOpAuditSink>();
 builder.Services.AddSingleton<IEventQueue, NoOpEventQueue>();
 builder.Services.AddSingleton<IEventConsumer, NoOpEventConsumer>();

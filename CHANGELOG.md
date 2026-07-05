@@ -6,6 +6,50 @@ versioning follows [Semantic Versioning](https://semver.org/) (0.x during the PO
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-07-05
+
+Slice 2 — signing core and partner keys (design.md §4, slice 2; spec §4.3
+authentication primitives and seeding, §4.5 key rules).
+
+### Added
+
+- Ed25519 `v1a` signing core via BouncyCastle (ADR-0011):
+  `StandardWebhookSigner` over `{webhook-id}.{webhook-timestamp}.{raw_body}`,
+  `Ed25519SignatureVerifier` (replaces the slice-1 reject-all stub) with
+  unknown-scheme skipping, the >4 `v1a`-entry rejection, and fail-closed
+  handling of every malformed input; `WebhookTimestampValidator` (±300 s,
+  both directions, injected `TimeProvider`); `Ed25519KeyPair` generation and
+  PEM round-trip via the platform `PemEncoding` API.
+- `OpenBaoPartnerKeyProvider` (VaultSharp, ADR-0010): versioned PEM public keys
+  from `secret/partners/{partner_id}`, newest first, at most two active,
+  KV v2 soft-deleted/destroyed versions inactive, ≤ 60 s cache and 60 s
+  negative caching on an injected `TimeProvider`, internal partner-id grammar
+  check before any path construction (ADR-0014), fail-closed error
+  propagation; `OpenBaoClient` factory and `OpenBaoOptions` (with canonical
+  mount/path constants shared by seed, provider, and tests).
+- `DVault.Webhooks.Seed` one-shot service joins the compose stack: generates
+  the partner keypair, writes the public key to the partner path and the
+  private key to the sender-only path, creates scoped OpenBao policies and
+  per-service tokens (the dev root token is consumed by the seed alone), and
+  writes the access-store fixture file; the receiver now starts only after
+  seed success.
+- Integration tier gains a fixture-managed OpenBao dev-mode container
+  (ADR-0016) with tests for seeded-key reads, rotation pick-up on cache
+  expiry, the two-active-version cap, soft-delete revocation, negative
+  caching, and receiver/sender token scoping (403 both directions); unit
+  tests cover the full signing-core matrix.
+- ADR-0016 (OpenBao in the integration tier), amending ADR-0010's testing
+  clause; CLAUDE.md layout and tier rules updated to match.
+
+### Security
+
+- The verifier fail-closes on a `.` in `webhook-id` or `webhook-timestamp`,
+  making the dot-joined signed-content unambiguity self-enforcing at the
+  crypto boundary instead of relying on endpoint grammar checks (spec §4.6).
+- Seed outputs are compartmentalized into per-service volumes
+  (`receiver-secrets`, `sender-secrets`) so the receiver can never read the
+  sender's forgery-capable token once slice-3 mounts land (ADR-0014).
+
 ## [0.1.0] - 2026-06-12
 
 Slice 1 — scaffold (design.md §4, slice 1).

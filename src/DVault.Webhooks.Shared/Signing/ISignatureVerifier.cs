@@ -13,13 +13,3 @@ public interface ISignatureVerifier
     /// any of the candidate public keys.</summary>
     bool Verify(string webhookId, string webhookTimestamp, ReadOnlySpan<byte> rawBody, string signatureHeader, IReadOnlyList<byte[]> candidatePublicKeys);
 }
-
-/// <summary>
-/// Slice-1 stub: rejects everything (fail closed). The BouncyCastle Ed25519
-/// implementation arrives in slice 2.
-/// </summary>
-public sealed class RejectAllSignatureVerifier : ISignatureVerifier
-{
-    public bool Verify(string webhookId, string webhookTimestamp, ReadOnlySpan<byte> rawBody, string signatureHeader, IReadOnlyList<byte[]> candidatePublicKeys)
-        => false;
-}

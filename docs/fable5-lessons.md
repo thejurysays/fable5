@@ -95,3 +95,14 @@ stack on every inner-loop run. Commands destined for an agent (or CI) must encod
 the boundary explicitly — `dotnet test --filter "Category!=E2E"` vs
 `dotnet test --filter Category=E2E` — because the agent will run exactly what is
 written, every time, without the human instinct to notice it is suddenly slow.
+
+## Parallel review agents can die to plan usage limits — fold lost angles inline
+
+During the slice-2 /slice-review, two of the four parallel /simplify agents
+(efficiency, altitude) were killed mid-run by the plan's session usage limit.
+Respawning them would have hit the same wall, so those two angles were reviewed
+inline by the main session instead, and the surviving agents' findings were
+applied normally. The pattern: treat subagent fan-out as best-effort — when one
+dies to a limit rather than a task error, don't retry blindly; cover its angle
+inline (noting the self-review bias) and say so in the report. Sequencing the
+security-review's identify → filter agents after the limit reset worked fine.

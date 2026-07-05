@@ -25,3 +25,15 @@ because a security-focused reviewer is exactly the audience that checks licenses
 generalizes to any "must be open source" constraint — verify the current license, since
 several infra staples (Vault, Terraform, Redis, Elasticsearch) have relicensed in
 recent years. (See ADR-0010.)
+
+## VaultSharp's implicit KV v2 mount is "kv-v2", not "secret"
+
+Omitting `mountPoint` on VaultSharp KV v2 calls silently targets a `kv-v2` mount
+that doesn't exist in an OpenBao dev container (whose default KV v2 mount is
+`secret`). The failures are misleading: writes/reads fail with `no handler for
+route "kv-v2/..."`, and scoped-token reads fail with `permission denied` —
+which can make a *correct* policy look broken (or worse, make a
+should-be-forbidden assertion pass for the wrong reason). Every VaultSharp KV
+call in this repo passes `mountPoint` explicitly; production code takes it from
+`OpenBaoOptions.Mount`, and tests use a shared constant. (Found in slice 2's
+integration tier.)
