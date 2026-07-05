@@ -1,8 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="9.10.0" />
     <PackageReference Include="StackExchange.Redis" Version="2.13.17" />
     <PackageReference Include="Testcontainers.Redis" Version="4.12.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DVault.Webhooks.Seed\DVault.Webhooks.Seed.csproj" />
+    <ProjectReference Include="..\..\src\DVault.Webhooks.Shared\DVault.Webhooks.Shared.csproj" />
   </ItemGroup>
 
 </Project>

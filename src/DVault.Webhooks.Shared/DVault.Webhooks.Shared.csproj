@@ -1,3 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <!-- Pure managed Ed25519 — no per-RID native binaries (ADR-0011). -->
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.6.2" />
+    <!-- OpenBao is Vault-API compatible; VaultSharp is the client (ADR-0010). -->
+    <PackageReference Include="VaultSharp" Version="1.17.5.1" />
+  </ItemGroup>
+
 </Project>

@@ -38,6 +38,26 @@ services:
       start_period: 30s
       start_interval: 2s
 
+  seed:
+    build:
+      context: .
+      dockerfile: src/DVault.Webhooks.Seed/Dockerfile
+    # One-shot registration ceremony (spec §4.3): writes partner keys and scoped
+    # policies/tokens to OpenBao, and token/fixture files to the seed-output
+    # volume. The dev root token is consumed here alone — it never reaches the
+    # receiver or sender containers (ADR-0014).
+    restart: "no"
+    environment:
+      BAO_DEV_ROOT_TOKEN: ${BAO_DEV_ROOT_TOKEN:?set in gitignored .env}
+      OpenBao__Address: http://openbao:8200
+      Seed__OutputDirectory: /seed
+    volumes:
+      - receiver-secrets:/seed/receiver
+      - sender-secrets:/seed/sender
+    depends_on:
+      openbao:
+        condition: service_healthy
+
   receiver:
     build:
       context: .
@@ -55,6 +75,8 @@ services:
         condition: service_healthy
       openbao:
         condition: service_healthy
+      seed:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/healthz"]
       interval: 10s
@@ -62,3 +84,12 @@ services:
       retries: 3
       start_period: 30s
       start_interval: 2s
+
+volumes:
+  # Seed outputs, one volume per consumer: every container runs as the same
+  # non-root uid, so a shared volume would let the receiver read the sender's
+  # forgery-capable token (ADR-0014). Slice 3 mounts receiver-secrets
+  # (read-only) into the receiver; slice 8 mounts sender-secrets into the
+  # sender. Neither service can ever see the other's token.
+  receiver-secrets:
+  sender-secrets:

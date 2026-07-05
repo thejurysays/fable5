@@ -1,8 +1,8 @@
 namespace DVault.Webhooks.Shared.Keys;
 
 /// <summary>
-/// In-memory key provider for the unit tier and the slice-1 scaffold. The
-/// OpenBao/VaultSharp provider arrives in slice 2.
+/// In-memory key provider for the unit tier (ADR-0008/0016);
+/// <see cref="OpenBaoPartnerKeyProvider"/> is its production counterpart.
 /// </summary>
 public sealed class InMemoryPartnerKeyProvider : IPartnerKeyProvider
 {

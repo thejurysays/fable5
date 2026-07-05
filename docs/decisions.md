@@ -332,7 +332,7 @@ availability; if that assumption breaks, the fallback supersedes this mechanism.
 
 - **ID:** ADR-0010
 - **Date:** 2026-06-11
-- **Status:** Accepted
+- **Status:** Accepted (testing clause amended by ADR-0016)
 
 #### Context
 
@@ -644,3 +644,51 @@ Acceptance criterion 2 and slice 7/9 assertions now reference seven metrics, and
 E2E suite must drive both replay variants to give the outcome counter non-default
 values. The threat-model/durability story is now internally consistent: "durable"
 claims are scoped to service crashes, with the Redis-crash case explicitly priced.
+
+### ADR-0016: OpenBao joins the integration tier as a fixture-managed container
+
+- **ID:** ADR-0016
+- **Date:** 2026-07-05
+- **Status:** Accepted (amends the testing clause of ADR-0010)
+
+#### Context
+
+Slice 2's definition of done (design.md §4) requires integration tests that
+exercise the real OpenBao key provider: reading seeded keys, cache expiry picking
+up added and removed versions, soft-deleted versions ceasing to verify, negative
+caching of unknown partners, and the receiver token being unable to read the
+sender path. ADR-0010 had stated that unit *and* integration tests use an
+in-memory `IPartnerKeyProvider`, with the real OpenBao path exercised only in
+E2E — written before the slice plan made those provider behaviors an
+integration-tier deliverable. Token scoping and KV v2 soft-delete semantics
+cannot be proven against an in-memory fake, and proving them through the full
+Compose stack would make the E2E tier carry slow, time-manipulation-heavy tests
+it is not shaped for.
+
+#### Decision
+
+The integration tier gains a fixture-managed OpenBao dev-mode container
+(`OpenBaoContainerFixture`, Testcontainers) alongside the existing Redis fixture,
+pinned to the same image as the Compose stack. The tier's rule is restated as:
+fixture-managed local containers only (Redis, OpenBao) — still no external
+services. The unit tier is unchanged (in-memory `IPartnerKeyProvider`, injected
+`TimeProvider`); E2E still exercises OpenBao through the real Compose stack and
+seed step. ADR-0010's testing sentence is amended accordingly; its key-storage
+decisions are untouched.
+
+#### Alternatives Considered
+
+- Moving the provider behaviors to the E2E tier — keeps the old tier rule but
+  deviates from the written slice DoD, slows feedback, and makes TTL/cache-expiry
+  tests depend on wall-clock waits inside a full stack run.
+- Testing the provider against a fake HTTP server imitating the KV v2 API —
+  fast, but the tests would encode our assumptions about OpenBao (soft-delete
+  metadata, policy enforcement, 404-vs-403 shapes) instead of verifying them.
+
+#### Consequences
+
+The integration tier now needs Docker for two container images instead of one,
+and its wall-clock time grows by an OpenBao container start. In exchange,
+key-rotation, revocation, negative-caching, and token-scoping behavior are
+verified in seconds against the real store, and the seed logic (`SeedRunner`)
+gets direct test coverage rather than only end-to-end smoke coverage.

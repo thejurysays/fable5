@@ -22,6 +22,7 @@ public class ServiceGraphTests : IClassFixture<WebApplicationFactory<Program>>
     [InlineData(typeof(TimeProvider))]
     [InlineData(typeof(IPartnerKeyProvider))]
     [InlineData(typeof(ISignatureVerifier))]
+    [InlineData(typeof(WebhookTimestampValidator))]
     [InlineData(typeof(IAuditSink))]
     [InlineData(typeof(IEventQueue))]
     [InlineData(typeof(IEventConsumer))]
